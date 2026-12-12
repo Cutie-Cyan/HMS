@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Navigate } from "react-router-dom";
-import { getSupabaseClient } from "../../lib/supabase";
 import { useAuth } from "./AuthProvider";
 import { Button } from "../../components/ui/Button";
 import { homePathForRole } from "../../lib/permissions";
@@ -18,7 +17,7 @@ function HmsMark({ className = "size-10 rounded-2xl bg-black text-white shadow-s
 }
 
 export function LoginPage() {
-  const { session, profile, loading, configured, refreshProfile } = useAuth();
+  const { session, profile, loading, signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -32,9 +31,7 @@ export function LoginPage() {
     setSubmitting(true);
     setMessage(null);
     try {
-      const { error } = await getSupabaseClient().auth.signInWithPassword({ email: email.trim(), password });
-      if (error) throw error;
-      await refreshProfile();
+      await signIn(email, password);
     } catch (cause) {
       setMessage("! Failed to Sign in");
     } finally {
@@ -50,7 +47,7 @@ export function LoginPage() {
           <h1 className="text-xl font-semibold tracking-tight text-slate-950">Sign in</h1>
         </div>
 
-        {!configured && <p role="alert" className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-5 text-amber-900">Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.</p>}
+        <p className="mt-5 text-xs text-slate-500">Offline classroom demo · local sign-in</p>
         {message && <div role="alert" aria-live="polite" className="mt-5 flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-sm leading-5 text-rose-800"><p className="font-semibold">{message}</p></div>}
 
         <form onSubmit={submit} className="space-y-5">
@@ -63,7 +60,7 @@ export function LoginPage() {
               <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-slate-400 transition hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-500">{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
             </span>
           </label>
-          <Button type="submit" disabled={!configured || submitting} className="h-11 w-full rounded-lg bg-[#17191d] text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{submitting ? "Signing in…" : "Sign in"}</Button>
+          <Button type="submit" disabled={submitting} className="h-11 w-full rounded-lg bg-[#17191d] text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">{submitting ? "Signing in…" : "Sign in"}</Button>
         </form>
       </section>
     </main>
