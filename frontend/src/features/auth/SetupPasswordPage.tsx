@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { getSupabaseClient } from "../../lib/supabase";
 import { useAuth } from "./AuthProvider";
 
 export function SetupPasswordPage() {
-  const { session, profile, loading, configured, refreshProfile } = useAuth();
+  const { session, profile, loading, updatePassword } = useAuth();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -28,9 +27,7 @@ export function SetupPasswordPage() {
     }
     setSubmitting(true);
     try {
-      const { error } = await getSupabaseClient().auth.updateUser({ password });
-      if (error) throw error;
-      await refreshProfile();
+      await updatePassword(password);
       setComplete(true);
       setMessage("Password saved. Your staff workspace is ready.");
     } catch (cause) {
@@ -46,9 +43,9 @@ export function SetupPasswordPage() {
         <div className="mb-6 grid size-12 place-items-center rounded-xl bg-teal-700 font-bold text-white">H+</div>
         <p className="text-sm font-semibold text-teal-700">HMS staff portal</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight">Set up your password</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-500">Use this page after opening the invitation email sent by your HMS administrator.</p>
-        {!configured && <p role="alert" className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Supabase is not configured. Set the required frontend environment variables.</p>}
-        {!loading && configured && !session && <p role="alert" className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">No valid invitation session was found. Open the latest invitation link from your email. If it has expired, contact the HMS administrator for a new invitation.</p>}
+        <p className="mt-2 text-sm leading-6 text-slate-500">Change the local demo password for this browser session.</p>
+        <p className="mt-5 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Offline demo: this password is saved in this browser only.</p>
+        {!loading && configured && !session && <p role="alert" className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">No local staff session was found. Sign in first.</p>}
         {message && <p role={complete ? "status" : "alert"} className={`mt-5 rounded-lg p-3 text-sm ${complete ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-700"}`}>{message}</p>}
         {session && !complete && <form onSubmit={submit} className="mt-6 space-y-4">
           <label className="block text-sm font-medium text-slate-700">New password
@@ -57,7 +54,7 @@ export function SetupPasswordPage() {
           <label className="block text-sm font-medium text-slate-700">Confirm password
             <input autoComplete="new-password" type="password" minLength={8} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-1.5 min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100"/>
           </label>
-          <button type="submit" disabled={submitting || !configured} className="min-h-11 w-full rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Saving password…" : "Save password"}</button>
+          <button type="submit" disabled={submitting} className="min-h-11 w-full rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Saving password…" : "Save password"}</button>
         </form>}
         {complete && <Link to="/" className="mt-5 inline-flex text-sm font-semibold text-teal-700 hover:text-teal-900">Continue to workspace →</Link>}
         <Link to="/login" className="mt-5 inline-flex text-sm font-semibold text-teal-700 hover:text-teal-900">Back to sign in</Link>
